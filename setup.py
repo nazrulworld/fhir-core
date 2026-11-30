@@ -23,6 +23,10 @@ requirements = ["pydantic>=2.7.4,<3.0",
 if PY_VERSION_9_OR_EARLIER:
     requirements.append("eval-type-backport")
 
+yaml_requirements = ["PyYAML>=6.0.1"]
+
+xml_requirements = ["lxml"]
+
 setup_requirements = ["pytest-runner"]
 
 test_requirements = [
@@ -74,6 +78,7 @@ setup(
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
         "Intended Audience :: Developers",
         "Intended Audience :: Education",
         "Intended Audience :: Healthcare Industry",
@@ -98,6 +103,8 @@ setup(
     test_suite="tests",
     tests_require=test_requirements,
     extras_require={
+        "yaml": yaml_requirements,
+        "xml": xml_requirements,
         "test": (test_requirements + setup_requirements),
         "dev": (test_requirements + development_requirements),
     },

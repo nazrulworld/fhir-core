@@ -1,29 +1,16 @@
 image:
     - Visual Studio 2022
-matrix:
-  allow_failures:
-    - PYTHON: "C:\\Python312-x64"
 
 environment:
   matrix:
     - PYTHON: "C:\\Python38-x64"
-      PYTHON_VERSION: "3.8.x" # currently 3.8.6
-      PYTHON_ARCH: "64"
-
     - PYTHON: "C:\\Python39-x64"
-      PYTHON_VERSION: "3.9.x" # currently 3.9.0
-      PYTHON_ARCH: "64"
     - PYTHON: "C:\\Python310-x64"
-      PYTHON_VERSION: "3.10.x" # currently 3.10.13
-      PYTHON_ARCH: "64"
-
     - PYTHON: "C:\\Python311-x64"
-      PYTHON_VERSION: "3.11.x" # currently 3.11.9
-      PYTHON_ARCH: "64"
-
     - PYTHON: "C:\\Python312-x64"
-      PYTHON_VERSION: "3.12.x" # currently 3.12.3
-      PYTHON_ARCH: "64"
+      BUILD_WHEEL: "true"
+    - PYTHON: "C:\\Python313-x64"
+    - PYTHON: "C:\\Python314-x64"
 
 install:
   # If there is a newer build queued for the same PR, cancel this one.
@@ -71,8 +58,7 @@ test_script:
 
 after_test:
   # If tests are successful, create binary packages for the project.
-  - "python setup.py bdist_wheel"
-  - ps: "ls dist"
+  - ps: if ($env:BUILD_WHEEL -eq "true") { python setup.py bdist_wheel; ls dist }
 
 artifacts:
   # Archive the generated packages in the ci.appveyor.com build report.
