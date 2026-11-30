@@ -46,7 +46,9 @@ test_requirements = [
     "types-PyYAML",
     "types-simplejson",
     "types-requests",
-    "setuptools==65.6.3;python_version>='3.7'",
+    # setuptools<66 relies on pkgutil.ImpImporter, removed in Python 3.12
+    "setuptools==65.6.3;python_version>='3.7' and python_version<'3.12'",
+    "setuptools>=68;python_version>='3.12'",
     "lxml" + (PY_VERSION_9_OR_EARLIER and "==6.1.2" or "==6.1.3"),
 ]
 if PY_VERSION_10_OR_LATER:
