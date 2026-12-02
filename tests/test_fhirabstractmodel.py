@@ -267,6 +267,25 @@ def test_model_attachment_max_size():
     assert attachment.size == sys.maxsize, "Attachment.size should be sys.maxsize"
 
 
+def test_integer64_is_serialized_as_json_string():
+    """FHIR JSON represents integer64 as a string.
+    https://hl7.org/fhir/R5/datatypes.html#integer64"""
+    from tests.fixtures.resources.attachment import Attachment
+
+    attachment = Attachment.model_validate_json('{"size": "9007199254740993"}')
+    assert attachment.size == 9007199254740993
+    assert attachment.model_dump_json() == '{"size":"9007199254740993"}'
+    assert attachment.model_dump(mode="json") == {"size": "9007199254740993"}
+    # a JSON number is accepted as input
+    attachment = Attachment.model_validate_json('{"size": -9223372036854775808}')
+    assert attachment.model_dump_json() == '{"size":"-9223372036854775808"}'
+    # the Python representation stays an int
+    assert attachment.model_dump() == {"size": -9223372036854775808}
+    assert Attachment.model_validate_xml(attachment.model_dump_xml()).size == (
+        -9223372036854775808
+    )
+
+
 def test_model_from_xml():
     """ """
     from tests.fixtures.resources.activitydefinition import ActivityDefinition

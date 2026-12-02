@@ -542,11 +542,12 @@ class Integer(GroupedMetadata):
 class Integer64(GroupedMetadata):
     """A signed integer in the range
     -9,223,372,036,854,775,808 to +9,223,372,036,854,775,807 (64-bit).
-    This type is defined to allow for record/time counters that can get very large"""
+    This type is defined to allow for record/time counters that can get very large.
+    In JSON, an integer64 value is represented as a string."""
 
     pattern = re.compile(r"^[0]|[-+]?[1-9][0-9]*$")
 
-    min_length: int = -9223372036854775807
+    min_length: int = -9223372036854775808
     max_length: int = 9223372036854775807
     __visit_name__ = "integer64"
 
