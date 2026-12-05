@@ -305,10 +305,13 @@ def test_fhir_type_integer64():
     with pytest.raises(ValidationError):
         MyModel(size=sys.maxsize + 1)
 
+    # the minimum is -9,223,372,036,854,775,808
+    # https://hl7.org/fhir/R5/datatypes.html#integer64
+    assert MyModel(size=-sys.maxsize - 1).size == -9223372036854775808
+    assert MyModel(size="-9223372036854775808").size == -9223372036854775808
+
     with pytest.raises(ValidationError):
-        _ = (sys.maxsize + 1) * -1
-        print(_)
-        MyModel(size=_)
+        MyModel(size=-sys.maxsize - 2)
 
 
 valid_instant_test_inputs = [

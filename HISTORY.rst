@@ -4,7 +4,12 @@ History
 1.1.14 (unreleased)
 -------------------
 
-- Nothing changed yet.
+Fixes
+
+- Serialize ``integer64`` values as JSON strings in ``model_dump_json()`` and
+  ``model_dump(mode="json")``, as the FHIR JSON format requires, and accept the
+  minimum value -9,223,372,036,854,775,808 (the lower bound was off by one).
+  Input accepts the value as a string or a number.
 
 
 1.1.13 (2026-11-30)

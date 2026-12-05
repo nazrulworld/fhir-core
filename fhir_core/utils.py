@@ -140,6 +140,15 @@ def determine_version_prefix_from_class(klass: typing.Any) -> str:
 
 
 @lru_cache(maxsize=1024, typed=True)
+def is_integer64_type(field_info: FieldInfo) -> bool:
+    """ """
+    try:
+        return get_fhir_type_name(field_info) == "integer64"
+    except ValueError:
+        return False
+
+
+@lru_cache(maxsize=1024, typed=True)
 def get_base64_encoder(field_info: FieldInfo) -> typing.Any:
     """ """
     for enc in field_info.metadata:
@@ -157,5 +166,6 @@ __all__ = [
     "is_primitive_type",
     "get_fhir_type_name",
     "is_list_type",
+    "is_integer64_type",
     "get_base64_encoder",
 ]

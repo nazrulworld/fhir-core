@@ -24,7 +24,12 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 from typing_extensions import Literal, Self
 
 from .constraints import HAS_XML_SUPPORT, HAS_YAML_SUPPORT
-from .utils import get_base64_encoder, is_list_type, is_primitive_type
+from .utils import (
+    get_base64_encoder,
+    is_integer64_type,
+    is_list_type,
+    is_primitive_type,
+)
 
 if HAS_YAML_SUPPORT:
     from .yaml_utils import yaml_dumps, yaml_loads
@@ -520,7 +525,9 @@ class FHIRAbstractModel(BaseModel):
             if not is_primitive and value is not None:
                 value = self._serialize_non_primitive_value(value, serialize, info)
             else:
-                value = self._serialize_primitive_value(value, field_info)
+                value = self._serialize_primitive_value(
+                    value, field_info, mode=info.mode
+                )
             if info.exclude_none and isinstance(value, list) and len(value) == 0:
                 # FHIR elements are never empty, an empty list is omitted like None
                 value = None
@@ -588,6 +595,7 @@ class FHIRAbstractModel(BaseModel):
         self,
         value: typing.Any,
         field_info: FieldInfo,
+        mode: str = "python",
     ) -> typing.Any:
         """ """
         if isinstance(value, list):
@@ -595,11 +603,23 @@ class FHIRAbstractModel(BaseModel):
                 return value
             container = list()
             for val in value:
-                container.append(self._serialize_primitive_value(val, field_info))
+                container.append(
+                    self._serialize_primitive_value(val, field_info, mode=mode)
+                )
             return container
 
         if value is None:
             return value
+        # The FHIR JSON format represents integer64 as a string, as many JSON
+        # parsers cannot read a 64-bit integer from a number without losing precision.
+        # https://hl7.org/fhir/R5/datatypes.html#integer64
+        if (
+            mode == "json"
+            and isinstance(value, int)
+            and not isinstance(value, bool)
+            and is_integer64_type(field_info)
+        ):
+            return str(value)
         if isinstance(value, (bytes, bytearray)):
             _enc_klass = get_base64_encoder(field_info)
             if _enc_klass:
