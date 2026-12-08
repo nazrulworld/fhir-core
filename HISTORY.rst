@@ -10,6 +10,10 @@ Fixes
   ``model_dump(mode="json")``, as the FHIR JSON format requires, and accept the
   minimum value -9,223,372,036,854,775,808 (the lower bound was off by one).
   Input accepts the value as a string or a number.
+- Load XML in which a repeating primitive element has extensions but no
+  ``value`` (for example ``<event><extension .../></event>`` in ``Timing``).
+  It raised ``KeyError``, and when such an element came before one with a
+  value, its extension was moved onto that value.
 
 
 1.1.13 (2026-11-30)
