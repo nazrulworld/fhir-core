@@ -208,3 +208,48 @@ def test_xml_repeating_primitive_extension_keeps_its_position():
     assert name.given__ext[0].extension[0].valueCode == "unknown"
     assert name.given__ext[1] is None
     assert patient.model_dump_xml(xml_declaration=False) == xml
+
+
+def test_xml_primitive_element_id_is_an_attribute():
+    """The id of a primitive element is an ``id`` attribute in XML.
+
+    It is ``"_birthDate": {"id": ...}`` in JSON. It was dropped when writing
+    XML and ignored when reading it.
+    """
+    xml = (
+        b'<Patient xmlns="http://hl7.org/fhir"><active value="true" id="a1"/>'
+        b'<name><given value="Ann"/><given value="Bo" id="g2"/></name>'
+        b'<birthDate value="1970-03-30" id="b1"/></Patient>'
+    )
+    patient = xml_utils.xml_loads(Patient, xml)
+    assert patient.active__ext.id == "a1"
+    assert patient.name[0].given__ext[0] is None
+    assert patient.name[0].given__ext[1].id == "g2"
+    assert patient.birthDate__ext.id == "b1"
+    assert patient.model_dump_xml(xml_declaration=False) == xml
+
+
+def test_xml_complex_element_id_is_an_attribute():
+    """The id of a complex element is an ``id`` attribute, not an ``<id>`` child.
+
+    A resource id stays an ``<id>`` element, also for contained resources.
+    """
+    patient = Patient.model_validate(
+        {
+            "resourceType": "Patient",
+            "id": "p1",
+            "contained": [{"resourceType": "Patient", "id": "c1"}],
+            "name": [{"id": "n1", "family": "Doe"}],
+        }
+    )
+    xml = (
+        b'<Patient xmlns="http://hl7.org/fhir"><id value="p1"/>'
+        b'<contained><Patient><id value="c1"/></Patient></contained>'
+        b'<name id="n1"><family value="Doe"/></name></Patient>'
+    )
+    assert patient.model_dump_xml(xml_declaration=False) == xml
+    assert xml_utils.xml_loads(Patient, xml) == patient
+    if should_ignore_xml_schema_test():
+        return
+    schema = lxml.etree.XMLSchema(file=str(STATIC_PATH_XML_SCHEMA / "patient.xsd"))
+    assert schema.validate(lxml.etree.fromstring(xml))

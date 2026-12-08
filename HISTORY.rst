@@ -14,6 +14,11 @@ Fixes
   ``value`` (for example ``<event><extension .../></event>`` in ``Timing``).
   It raised ``KeyError``, and when such an element came before one with a
   value, its extension was moved onto that value.
+- Write and read the ``id`` of an element as an ``id`` attribute in XML, as
+  the FHIR XML format requires (``<birthDate id="b1" value="1970-03-30"/>``).
+  The id of a primitive element was dropped on output and ignored on input,
+  and the id of a complex element was written as an ``<id>`` child, which the
+  FHIR schema rejects. Resource ids are still ``<id>`` elements.
 
 
 1.1.13 (2026-11-30)
