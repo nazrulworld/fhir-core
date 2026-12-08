@@ -1030,6 +1030,7 @@ class Node:
         }
         alias_maps = klass.get_alias_mapping()
         primitive_ext_list_values: typing.Dict[str, typing.Any] = {}
+        list_field_names: typing.Set[str] = set()
         if len(self.comments) > 0:
             comments = [c.to_string() for c in self.comments]
             if len(comments) == 1:
@@ -1103,11 +1104,8 @@ class Node:
                 else:
                     params[ext_field_name] = primitive_ext
 
-            if is_list and (
-                len(params[field_name]) == 0
-                or all([v is None for v in params[field_name]])
-            ):
-                del params[field_name]
+            if is_list:
+                list_field_names.add(field_name)
 
         # treatment for list type primitive ext
         for p_ext_name in primitive_ext_list_values:
@@ -1118,6 +1116,13 @@ class Node:
                 except KeyError:
                     exts.append(None)
             params[p_ext_name] = exts
+
+        # A repeating primitive may have only extensions and no values. Its
+        # list of values is dropped only now, after the extensions have been
+        # aligned to it by index.
+        for field_name in list_field_names:
+            if all(v is None for v in params[field_name]):
+                del params[field_name]
 
         return klass(**params)
 

@@ -172,3 +172,39 @@ def test_xml_node_patient_resource_with_summary_mode():
     patient_node = xml_utils.Node.from_fhir_obj(patient_fhir)
     pat_byte2 = patient_node.to_string()
     assert b"<text>" in pat_byte2
+
+
+def test_xml_repeating_primitive_with_only_extensions():
+    """A repeating primitive element may carry extensions and no value.
+
+    ``<given>`` below has an extension but no ``value`` attribute, which is
+    ``"_given": [{"extension": [...]}]`` without ``given`` in JSON. Loading it
+    raised ``KeyError: 'given'``.
+    """
+    xml = (
+        b'<Patient xmlns="http://hl7.org/fhir"><name><family value="Doe"/>'
+        b'<given><extension url="http://example.org/fhir/ext">'
+        b'<valueCode value="unknown"/></extension></given></name></Patient>'
+    )
+    patient = xml_utils.xml_loads(Patient, xml)
+    name = patient.name[0]
+    assert name.given is None
+    assert len(name.given__ext) == 1
+    assert name.given__ext[0].extension[0].valueCode == "unknown"
+    assert patient.model_dump_xml(xml_declaration=False) == xml
+
+
+def test_xml_repeating_primitive_extension_keeps_its_position():
+    """An extension on a value-less entry stays on that entry, not the next one."""
+    xml = (
+        b'<Patient xmlns="http://hl7.org/fhir"><name><family value="Doe"/>'
+        b'<given><extension url="http://example.org/fhir/ext">'
+        b'<valueCode value="unknown"/></extension></given>'
+        b'<given value="Ann"/></name></Patient>'
+    )
+    patient = xml_utils.xml_loads(Patient, xml)
+    name = patient.name[0]
+    assert name.given == [None, "Ann"]
+    assert name.given__ext[0].extension[0].valueCode == "unknown"
+    assert name.given__ext[1] is None
+    assert patient.model_dump_xml(xml_declaration=False) == xml
