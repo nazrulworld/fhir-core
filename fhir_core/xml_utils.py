@@ -468,6 +468,14 @@ class Node:
             return
         self.attributes.append(Attribute(attr, value))
 
+    def get_attribute_value(self, name: str) -> StrNone:
+        """Return the value of the attribute ``name``, or None."""
+        for attr in self.attributes:
+            key, val = attr.to_xml()
+            if key == name:
+                return val
+        return None
+
     @property
     def text(self):
         """ """
@@ -754,6 +762,10 @@ class Node:
         if fhir_type_name == "FHIRPrimitiveExtension":
             # this is a special primitive extension
             del child
+            # the element id of a primitive is an attribute of its element
+            id_ = value.__dict__.get("id", None)
+            if id_:
+                parent.add_attribute("id", id_)
             # xxx: handle comments (add comment to the main element, parent in this case)
             field = value.__class__.model_fields["extension"]
             value = value.__dict__.get(field.alias, None)
@@ -783,7 +795,11 @@ class Node:
             field_ = value.__class__.model_fields[alias_maps[prop_name]]
             field_key_ = alias_maps[field_.alias]
             val = value.__dict__.get(field_key_)
-            if fhir_type_name == "Extension" and field_.alias in ("url", "id") and val:
+            if fhir_type_name == "Extension" and field_.alias == "url" and val:
+                child.add_attribute(field_.alias, val)
+                continue
+            if field_.alias == "id" and val and not value.has_resource_base():
+                # element ids are attributes, resource ids are elements
                 child.add_attribute(field_.alias, val)
                 continue
             if (
@@ -1042,6 +1058,10 @@ class Node:
             for attribute in self.attributes:
                 name, val = attribute.to_xml()
                 params[name] = val
+        elif not klass.has_resource_base():
+            element_id = self.get_attribute_value("id")
+            if element_id is not None:
+                params["id"] = element_id
 
         for child in self.children:
             if isinstance(child, etree._Element):
@@ -1063,10 +1083,17 @@ class Node:
                 # xxx: handle None
                 params[field_name] = value
 
+            element_id = None
+            if is_primitive_type(field) and isinstance(child, Node):
+                element_id = child.get_attribute_value("id")
             if (
                 is_primitive_type(field)
                 and isinstance(child, Node)
-                and (len(child.children) > 0 or len(child.comments) > 0)
+                and (
+                    len(child.children) > 0
+                    or len(child.comments) > 0
+                    or element_id is not None
+                )
             ):
                 ext_field_name = f"{field_name}__ext"
                 primitive_ext_klass = root_mod.get_fhir_model_class(
@@ -1079,6 +1106,8 @@ class Node:
                     )
                 )
                 primitive_ext_params = {}
+                if element_id is not None:
+                    primitive_ext_params["id"] = element_id
                 if len(child.comments) > 0:
                     p_ext_comments = [c.to_string() for c in child.comments]
                     if len(p_ext_comments) == 1:
