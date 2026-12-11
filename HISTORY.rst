@@ -19,6 +19,10 @@ Fixes
   The id of a primitive element was dropped on output and ignored on input,
   and the id of a complex element was written as an ``<id>`` child, which the
   FHIR schema rejects. Resource ids are still ``<id>`` elements.
+- Read ``README.rst`` and ``HISTORY.rst`` as UTF-8 in ``setup.py``, so
+  installing from source no longer fails with ``UnicodeDecodeError`` on
+  systems whose default encoding is not UTF-8 (for example Windows with a
+  cp950, cp936 or cp932 locale).
 
 
 1.1.13 (2026-11-30)
