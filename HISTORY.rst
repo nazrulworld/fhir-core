@@ -20,7 +20,7 @@ Fixes
   and the id of a complex element was written as an ``<id>`` child, which the
   FHIR schema rejects. Resource ids are still ``<id>`` elements.
 - Write non-ASCII characters as they are in ``model_dump_yaml()`` and
-  ``yaml_dumps()`` instead of ``\\uXXXX`` escapes, by passing
+  ``yaml_dumps()`` instead of ``\uXXXX`` escapes, by passing
   ``allow_unicode=True`` to PyYAML. ``yaml_dumps()`` accepts
   ``allow_unicode=False`` to get the previous output.
 
