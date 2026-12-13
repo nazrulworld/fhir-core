@@ -41,3 +41,16 @@ def test_activitydefinition_loads_and_dumps():
     assert (
         activitydefinition_model.model_dump() == activitydefinition_model2.model_dump()
     )
+
+
+def test_yaml_dumps_keeps_non_ascii_text():
+    """Non-ASCII text is written as-is, not as ``\\uXXXX`` escapes."""
+    data = {"text": "王小明 Zoë", "city": "臺北市"}
+    dumped = yaml_dumps(data, return_bytes=False)
+    assert "王小明 Zoë" in dumped
+    assert "\\u" not in dumped
+    assert yaml_loads(dumped) == data
+    assert "王小明".encode("utf-8") in yaml_dumps(data)
+    escaped = yaml_dumps(data, return_bytes=False, allow_unicode=False)
+    assert "王" not in escaped
+    assert yaml_loads(escaped) == data
