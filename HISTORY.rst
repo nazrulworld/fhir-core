@@ -19,6 +19,9 @@ Fixes
   The id of a primitive element was dropped on output and ignored on input,
   and the id of a complex element was written as an ``<id>`` child, which the
   FHIR schema rejects. Resource ids are still ``<id>`` elements.
+- Keep non-ASCII characters in an XHTML narrative (``Narrative.div``) loaded
+  from XML. They were turned into numeric character references, so
+  ``<div>王</div>`` was loaded as ``<div>&#29579;</div>``.
 
 
 1.1.13 (2026-11-30)
