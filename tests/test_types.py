@@ -609,6 +609,34 @@ def test_leap_second_invalid(
         model_class(**{field_name: invalid_value})
 
 
+@pytest.mark.parametrize(
+    ("model_class", "field_name", "type_name"),
+    [
+        (MySimpleDateModel, "time_stamp", "Date"),
+        (MySimpleDateTimeModel, "time_stamp", "DateTime"),
+        (MySimpleInstantModel, "instant", "Instant"),
+        (MySimpleTimeModel, "time_value", "Time"),
+    ],
+)
+@pytest.mark.parametrize(
+    "number_value",
+    [0, 1.10, 202510, 20251001, decimal.Decimal("20251001")],
+)
+def test_date_time_types_reject_numbers(
+    model_class: typing.Type[BaseModel],
+    field_name: str,
+    type_name: str,
+    number_value: typing.Union[int, float, decimal.Decimal],
+):
+    """FHIR date, dateTime, instant and time values are strings. A number used
+    to be read as a Unix timestamp, so 20251001 became 1970-08-23T09:16:41Z.
+    See nazrulworld/fhir.resources#192"""
+    with pytest.raises(
+        ValidationError, match=f"{type_name} value must be a string, not a number"
+    ):
+        model_class(**{field_name: number_value})
+
+
 def test_fhir_type_quantity():
     """Ensure that Quantity is correctly handled"""
     from pydantic import BaseModel

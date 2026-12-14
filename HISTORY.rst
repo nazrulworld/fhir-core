@@ -23,6 +23,10 @@ Fixes
   installing from source no longer fails with ``UnicodeDecodeError`` on
   systems whose default encoding is not UTF-8 (for example Windows with a
   cp950, cp936 or cp932 locale).
+- Reject numbers given for ``date``, ``dateTime``, ``instant`` and ``time``
+  values. Pydantic read them as Unix timestamps, so ``20251001`` validated as
+  ``1970-08-23T09:16:41Z`` and ``202510`` as ``1970-01-03T08:15:10Z``. FHIR
+  represents these values as strings (nazrulworld/fhir.resources#192).
 
 
 1.1.13 (2026-11-30)
