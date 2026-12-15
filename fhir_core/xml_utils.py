@@ -1008,7 +1008,7 @@ class Node:
             type_name = get_fhir_type_name(field, prefix=prefix)
             if type_name == "xhtml":
                 if isinstance(obj, etree._Element):
-                    value = etree.tostring(obj)
+                    value = etree.tostring(obj, encoding="unicode")
                 else:
                     # we assume Node
                     value = obj.to_string(pretty_print=False, xml_declaration=False)

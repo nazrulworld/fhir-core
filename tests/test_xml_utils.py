@@ -253,3 +253,25 @@ def test_xml_complex_element_id_is_an_attribute():
         return
     schema = lxml.etree.XMLSchema(file=str(STATIC_PATH_XML_SCHEMA / "patient.xsd"))
     assert schema.validate(lxml.etree.fromstring(xml))
+
+
+def test_xml_narrative_keeps_non_ascii_text():
+    """Loading an XHTML narrative from XML keeps non-ASCII characters as text.
+
+    ``etree.tostring`` without an encoding writes ASCII and turns every other
+    character into a numeric character reference (``&#29579;`` for ``王``).
+    """
+    div = '<div xmlns="http://www.w3.org/1999/xhtml">合成範例：王小明 Zoë</div>'
+    patient = Patient.model_validate(
+        {
+            "resourceType": "Patient",
+            "id": "p1",
+            "text": {"status": "generated", "div": div},
+        }
+    )
+    xml = patient.model_dump_xml(xml_declaration=False)
+    assert "合成範例：王小明 Zoë".encode("utf-8") in xml
+    loaded = xml_utils.xml_loads(Patient, xml)
+    assert loaded.text.div == div
+    assert "&#" not in loaded.text.div
+    assert loaded == patient
