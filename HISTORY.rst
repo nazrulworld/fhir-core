@@ -26,6 +26,10 @@ Fixes
 - Keep non-ASCII characters in an XHTML narrative (``Narrative.div``) loaded
   from XML. They were turned into numeric character references, so
   ``<div>王</div>`` was loaded as ``<div>&#29579;</div>``.
+- Write non-ASCII characters as they are in ``model_dump_yaml()`` and
+  ``yaml_dumps()`` instead of ``\uXXXX`` escapes, by passing
+  ``allow_unicode=True`` to PyYAML. ``yaml_dumps()`` accepts
+  ``allow_unicode=False`` to get the previous output.
 
 
 1.1.13 (2026-11-30)
