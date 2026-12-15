@@ -23,6 +23,9 @@ Fixes
   installing from source no longer fails with ``UnicodeDecodeError`` on
   systems whose default encoding is not UTF-8 (for example Windows with a
   cp950, cp936 or cp932 locale).
+- Keep non-ASCII characters in an XHTML narrative (``Narrative.div``) loaded
+  from XML. They were turned into numeric character references, so
+  ``<div>王</div>`` was loaded as ``<div>&#29579;</div>``.
 
 
 1.1.13 (2026-11-30)
