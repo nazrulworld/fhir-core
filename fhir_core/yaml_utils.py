@@ -73,6 +73,7 @@ def yaml_dumps(
     sort_keys=False,
     encoding="utf-8",
     return_bytes=True,
+    allow_unicode=True,
 ):
     """ """
     try:
@@ -85,6 +86,7 @@ def yaml_dumps(
             line_break=line_break,
             sort_keys=sort_keys,
             encoding=encoding,
+            allow_unicode=allow_unicode,
         )
     except YAMLError as exc:
         # ensure Pydantic compatible error handling
