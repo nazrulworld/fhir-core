@@ -30,6 +30,10 @@ Fixes
   ``yaml_dumps()`` instead of ``\uXXXX`` escapes, by passing
   ``allow_unicode=True`` to PyYAML. ``yaml_dumps()`` accepts
   ``allow_unicode=False`` to get the previous output.
+- Reject numbers given for ``date``, ``dateTime``, ``instant`` and ``time``
+  values. Pydantic read them as Unix timestamps, so ``20251001`` validated as
+  ``1970-08-23T09:16:41Z`` and ``202510`` as ``1970-01-03T08:15:10Z``. FHIR
+  represents these values as strings (nazrulworld/fhir.resources#192).
 
 
 1.1.13 (2026-11-30)
