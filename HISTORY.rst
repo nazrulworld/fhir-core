@@ -30,6 +30,9 @@ Fixes
   ``yaml_dumps()`` instead of ``\uXXXX`` escapes, by passing
   ``allow_unicode=True`` to PyYAML. ``yaml_dumps()`` accepts
   ``allow_unicode=False`` to get the previous output.
+- Reject whitespace in ``url`` values, as 1.1.13 does for ``uri`` and
+  ``canonical``. ``Attachment(url="http://example.org/a b")`` and
+  ``Endpoint.address`` values with a trailing space validated.
 
 
 1.1.13 (2026-11-30)
