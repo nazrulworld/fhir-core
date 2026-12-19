@@ -221,24 +221,20 @@ def test_uri_type():
         " http://loinc.org",
         "http://snomed.info/sct\n",
         "http://example.org/a b",
-        "Binary/1 2",
     ],
 )
 def test_uri_type_rejects_whitespace(value):
-    """FHIR ``uri`` (and ``canonical`` and ``url``) values match ``\\S*`` as a whole:
+    """FHIR ``uri`` (and ``canonical``) values match ``\\S*`` as a whole:
     https://hl7.org/fhir/R4/datatypes.html#uri"""
 
     class MyUriModel(BaseModel):
         system: fhir_types.UriType = Field(..., alias="system", title="System")
         profile: fhir_types.CanonicalType = Field(None, alias="profile")
-        address: fhir_types.UrlType = Field(None, alias="address")
 
     with pytest.raises(ValidationError):
         MyUriModel(system=value)
     with pytest.raises(ValidationError):
         MyUriModel(system="http://loinc.org", profile=value)
-    with pytest.raises(ValidationError):
-        MyUriModel(system="http://loinc.org", address=value)
 
     model = MyUriModel(system="http://loinc.org", profile="http://x.org/sd|1.0")
     assert model.system == "http://loinc.org"

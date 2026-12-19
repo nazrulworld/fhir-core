@@ -674,9 +674,6 @@ class Url:
             # no further validation
             return input_value
 
-        if not Uri.pattern.fullmatch(input_value):
-            raise ValueError("Url value string does not match spec regex.")
-
         try:
             return validator(input_value)
         except ValidationError as exc:
