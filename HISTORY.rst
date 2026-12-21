@@ -33,6 +33,10 @@ Fixes
 - Reject whitespace in ``url`` values, as 1.1.13 does for ``uri`` and
   ``canonical``. ``Attachment(url="http://example.org/a b")`` and
   ``Endpoint.address`` values with a trailing space validated.
+- Reject numbers given for ``date``, ``dateTime``, ``instant`` and ``time``
+  values. Pydantic read them as Unix timestamps, so ``20251001`` validated as
+  ``1970-08-23T09:16:41Z`` and ``202510`` as ``1970-01-03T08:15:10Z``, while
+  FHIR represents these values as strings nazrulworld/fhir.resources#192
 
 
 1.1.13 (2026-11-30)

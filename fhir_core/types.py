@@ -49,6 +49,16 @@ else:
     SLOTS = {"slots": True}
 
 
+def reject_number(type_name: str, input_value: typing.Any) -> None:
+    """Reject a number given for a FHIR date, dateTime, instant or time value.
+
+    These values are strings in FHIR. Pydantic reads a number as a Unix
+    timestamp, so ``20251001`` would silently become ``1970-08-23T09:16:41Z``.
+    """
+    if isinstance(input_value, (int, float, decimal.Decimal)):
+        raise ValueError(f"{type_name} value must be a string, not a number.")
+
+
 def validate_leap_second(
     input_value: str, validator: typing.Callable[[typing.Any], typing.Any]
 ) -> typing.Optional[str]:
@@ -820,6 +830,7 @@ class Date:
         Returns:
             Date or str.
         """
+        reject_number(cls.__name__, input_value)
         if not isinstance(input_value, str):
             # default handler
             return validator(input_value)
@@ -955,6 +966,7 @@ class Instant(DateTime):
         Returns:
             Datetime or str (only for a leap second, e.g. ``2016-12-31T23:59:60Z``).
         """
+        reject_number(cls.__name__, input_value)
         if isinstance(input_value, str):
             if not cls.pattern.fullmatch(input_value):
                 raise ValueError("Instant value string does not match spec regex.")
@@ -1044,6 +1056,7 @@ class Time:
     @classmethod
     def _validate_time(cls, input_value, validator):
         """ """
+        reject_number(cls.__name__, input_value)
         if isinstance(input_value, str):
             if not cls.pattern.fullmatch(input_value):
                 raise ValueError("Time value string does not match spec regex.")
